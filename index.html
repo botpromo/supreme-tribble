@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>RAJA WIN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;background:#0b0f1a;font-family:Arial;color:#fff}
+.app{max-width:420px;margin:auto;padding-bottom:120px}
+
+/* HEADER */
+.header{text-align:center;font-size:26px;font-weight:700;padding:12px}
+.wallet{
+background:#1a2033;margin:10px;border-radius:16px;padding:16px;text-align:center}
+.wallet .amt{font-size:26px;font-weight:bold}
+.wbtn{display:flex;gap:10px;margin-top:10px}
+.wbtn button{flex:1;padding:12px;border:none;border-radius:12px;font-weight:bold;color:#fff}
+.dep{background:#16a34a}.with{background:#dc2626}
+
+/* TIMER */
+.timerbox{
+background:#0ea5e9;margin:10px;border-radius:16px;
+padding:12px;display:flex;justify-content:space-between;align-items:center}
+.timer{font-size:28px;font-weight:bold}
+
+/* COLORS */
+.colors{display:flex;gap:10px;margin:10px}
+.c{flex:1;padding:14px;border-radius:14px;font-weight:bold;text-align:center}
+.green{background:#16a34a}.violet{background:#a855f7}.red{background:#dc2626}
+
+/* NUMBERS */
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px}
+.num{background:#1a2033;border-radius:50%;height:60px;
+display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold}
+
+/* HISTORY */
+.hist{background:#1a2033;margin:10px;border-radius:14px;padding:10px;font-size:14px}
+.row{display:flex;justify-content:space-between;padding:5px 0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-left:5px}
+
+/* BET BOX */
+.betbox{
+position:fixed;left:0;right:0;bottom:0;
+background:#f59e0b;border-radius:20px 20px 0 0;
+padding:14px;display:none}
+.betbox input{width:100%;padding:12px;font-size:18px;border:none;border-radius:10px}
+.betbox .act{display:flex;gap:10px;margin-top:8px}
+.betbox button{flex:1;padding:14px;border:none;border-radius:12px;font-weight:bold}
+.cancel{background:#1a2033;color:#fff}
+.ok{background:#16a34a;color:#fff}
+
+/* WIN POPUP */
+.popup{
+position:fixed;inset:0;background:rgba(0,0,0,.7);
+display:none;align-items:center;justify-content:center}
+.win{
+background:#f97316;padding:20px;border-radius:20px;
+width:280px;text-align:center}
+.win h2{margin:10px 0}
+.scroll{background:#fff;color:#dc2626;padding:10px;border-radius:12px;font-weight:bold}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<div class="header">RAJA WIN</div>
+
+<div class="wallet">
+<div class="amt">₹ <span id="bal">100</span></div>
+<div class="wbtn">
+<button class="with">Withdraw</button>
+<button class="dep">Deposit</button>
+</div>
+</div>
+
+<div class="timerbox">
+<div>WinGo 1 Min</div>
+<div class="timer" id="time">60</div>
+</div>
+
+<div class="colors">
+<div class="c green" onclick="openBet('Green',2)">Green</div>
+<div class="c violet" onclick="openBet('Violet',4)">Violet</div>
+<div class="c red" onclick="openBet('Red',2)">Red</div>
+</div>
+
+<div class="nums">
+<script>
+for(let i=0;i<=9;i++)
+document.write(`<div class="num" onclick="openBet(${i},9)">${i}</div>`)
+</script>
+</div>
+
+<div class="hist" id="history"><b>Game History</b></div>
+
+</div>
+
+<!-- BET -->
+<div class="betbox" id="betbox">
+<b id="btitle"></b>
+<input id="bamt" type="number" placeholder="Enter amount">
+<div class="act">
+<button class="cancel" onclick="betbox.style.display='none'">Cancel</button>
+<button class="ok" onclick="placeBet()">Bet Now</button>
+</div>
+</div>
+
+<!-- WIN POPUP -->
+<div class="popup" id="popup">
+<div class="win">
+<h2>Congratulations</h2>
+<div id="winfo"></div>
+<div class="scroll" id="wamt"></div>
+<p>3 seconds auto close</p>
+</div>
+</div>
+
+<script>
+let bal=100,time=60,sel=null,multi=1,bet=0;
+let hist=[];
+
+function openBet(v,m){
+sel=v;multi=m;
+btitle.innerText="Select "+v;
+betbox.style.display="block";
+}
+
+function placeBet(){
+bet=+bamt.value;
+if(bet<=0||bet>bal)return;
+bal-=bet;balShow();
+betbox.style.display="none";
+}
+
+function balShow(){bal.innerText=bal}
+
+setInterval(()=>{
+time--;time<=0&&(time=60,round());
+document.getElementById("time").innerText=time;
+},1000);
+
+function round(){
+let num=Math.floor(Math.random()*10);
+let color=num%2?"Green":"Red";
+let win=false;
+if(sel!==null){
+if(sel===num||sel===color)win=true;
+}
+let profit=win?bet*multi:0;
+bal+=profit;balShow();
+
+hist.unshift({num,color});
+if(hist.length>10)hist.pop();
+drawHist();
+
+if(win){
+winfo.innerText=`Result ${color} ${num}`;
+wamt.innerText=`Bonus ₹${profit}`;
+popup.style.display="flex";
+setTimeout(()=>popup.style.display="none",3000);
+}
+
+sel=null;bet=0;
+}
+
+function drawHist(){
+history.innerHTML="<b>Game History</b>";
+hist.forEach(h=>{
+history.innerHTML+=
+`<div class="row">
+${h.num}
+<span class="dot" style="background:${h.color=='Red'?'red':'green'}"></span>
+</div>`;
+});
+}
+</script>
+</body>
+</html>
